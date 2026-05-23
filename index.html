@@ -1,0 +1,598 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>¡Cumpleaños de Ángel! - Misión Arácnida</title>
+    
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Bangers&family=Comic+Neue:wght@400;700&display=swap" rel="stylesheet">
+    <!-- FontAwesome para íconos -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        spidey: {
+                            red: '#E23636',
+                            blue: '#0059c8',
+                            black: '#1A1A1A',
+                            yellow: '#FACC15'
+                        }
+                    },
+                    fontFamily: {
+                        comic: ['Bangers', 'cursive'],
+                        body: ['Comic Neue', 'cursive'],
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        body {
+            background-color: #1A1A1A;
+            background-image: radial-gradient(circle, #333 2px, transparent 2.5px);
+            background-size: 20px 20px;
+            overflow-x: hidden;
+            font-family: 'Comic Neue', cursive;
+            margin: 0;
+            padding: 0;
+        }
+
+        /* Bloqueo de scroll antes de entrar */
+        body.no-scroll {
+            overflow: hidden;
+            height: 100vh;
+        }
+
+        .app-container {
+            max-width: 480px;
+            margin: 0 auto;
+            background-color: white;
+            min-height: 100vh;
+            position: relative;
+            box-shadow: 0 0 30px rgba(0,0,0,0.8);
+            overflow-x: hidden;
+        }
+
+        /* Tipografía Comic */
+        .text-comic { font-family: 'Bangers', cursive; letter-spacing: 2px; }
+        .text-stroke { -webkit-text-stroke: 2px black; color: white; }
+        .text-stroke-red { -webkit-text-stroke: 1.5px black; color: #E23636; }
+        .text-stroke-blue { -webkit-text-stroke: 1.5px black; color: #0059c8; }
+
+        /* Bordes estilo cómic */
+        .comic-border {
+            border: 4px solid black;
+            box-shadow: 6px 6px 0px black;
+            transition: transform 0.2s;
+        }
+        
+        .comic-border:active {
+            transform: translate(4px, 4px);
+            box-shadow: 2px 2px 0px black;
+        }
+
+        .comic-panel {
+            border: 4px solid black;
+            box-shadow: 8px 8px 0px rgba(0,0,0,1);
+            background-color: white;
+            position: relative;
+        }
+
+        /* Animaciones */
+        @keyframes swing {
+            0% { transform: rotate(15deg); }
+            50% { transform: rotate(-15deg); }
+            100% { transform: rotate(15deg); }
+        }
+
+        .spider-swing {
+            transform-origin: top center;
+            animation: swing 4s ease-in-out infinite;
+        }
+
+        @keyframes pulse-glow {
+            0% { box-shadow: 0 0 10px #E23636; }
+            50% { box-shadow: 0 0 25px #E23636, 0 0 10px #FACC15; }
+            100% { box-shadow: 0 0 10px #E23636; }
+        }
+
+        .glow-effect { animation: pulse-glow 2s infinite; }
+
+        /* Efectos de scroll */
+        .scroll-reveal {
+            opacity: 0;
+            transform: translateY(40px);
+            transition: all 0.6s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        }
+        
+        .scroll-reveal.visible {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        /* Fondos */
+        .bg-skyline {
+            background: linear-gradient(to bottom, #0059c8 0%, #1a1a1a 100%);
+            position: relative;
+        }
+
+        .web-pattern {
+            background-image: url("data:image/svg+xml,%3Csvg width='100' height='100' viewBox='0 0 100 100' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M11 18c3.866 0 7-3.134 7-7s-3.134-7-7-7-7 3.134-7 7 3.134 7 7 7zm48 25c3.866 0 7-3.134 7-7s-3.134-7-7-7-7 3.134-7 7 3.134 7 7 7zm-43-7c1.657 0 3-1.343 3-3s-1.343-3-3-3-3 1.343-3 3 1.343 3 3 3zm63 31c1.657 0 3-1.343 3-3s-1.343-3-3-3-3 1.343-3 3 1.343 3 3 3z' fill='%23ffffff' fill-opacity='0.1' fill-rule='evenodd'/%3E%3C/svg%3E");
+        }
+
+        .hide-scrollbar::-webkit-scrollbar { display: none; }
+        .hide-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+
+        .bg-halftone {
+            background-image: radial-gradient(rgba(0, 0, 0, 0.05) 15%, transparent 16%);
+            background-size: 12px 12px;
+        }
+    </style>
+</head>
+<body class="text-spidey-black antialiased no-scroll">
+
+    <!-- Audio Local del Evento -->
+    <audio id="bg-music" loop>
+        <source src="MUSICA.mp3" type="audio/mpeg">
+    </audio>
+
+    <!-- PANTALLA DE INICIO BLINDADA (100% segura contra bloqueadores de Brave) -->
+    <div id="intro-screen" style="position: fixed; top: 0; left: 0; width: 100%; height: 100%; background-color: #0059c8; background-image: repeating-linear-gradient(45deg, transparent, transparent 20px, rgba(0,0,0,0.1) 20px, rgba(0,0,0,0.1) 40px); z-index: 999999; display: flex; flex-direction: column; justify-content: center; align-items: center; transition: opacity 0.6s ease-out;">
+        
+        <!-- Panel central con fuentes seguras del sistema por si fallan las de Google -->
+        <div style="background-color: #E23636; border: 4px solid black; box-shadow: 8px 8px 0px black; padding: 25px; border-radius: 15px; width: 90%; max-width: 380px; text-align: center; transform: rotate(-2deg);">
+            
+            <h1 style="font-family: 'Bangers', Arial, Helvetica, sans-serif; font-size: 42px; color: white; -webkit-text-stroke: 1.5px black; margin: 0 0 10px 0; letter-spacing: 2px; font-weight: bold;">¡MISIÓN SECRETA!</h1>
+            
+            <p style="color: white; font-family: 'Comic Neue', Arial, sans-serif; font-weight: bold; font-size: 18px; margin: 0 0 25px 0;">Se requiere de un superhéroe para abrir este mensaje.</p>
+            
+            <button onclick="startMission()" style="background-color: #FACC15; color: #1A1A1A; font-family: 'Bangers', Arial, sans-serif; font-size: 24px; font-weight: bold; padding: 15px 30px; border: 4px solid black; box-shadow: 4px 4px 0px black; border-radius: 50px; cursor: pointer; width: 100%;">
+                ENTRAR A LA AVENTURA
+            </button>
+        </div>
+        
+    </div>
+
+    <!-- CONTENEDOR DE LA INVITACIÓN -->
+    <div class="app-container relative">
+        
+        <!-- SECCIÓN 1: Hero -->
+        <section class="relative min-h-[95vh] bg-skyline web-pattern flex flex-col items-center justify-start pt-6 overflow-hidden px-4 z-10">
+            <!-- Spider-Man Columpiándose (SVG animado) -->
+            <div class="absolute top-0 left-1/2 -translate-x-1/2 spider-swing z-20">
+                <div class="w-1 h-20 bg-white/50 mx-auto"></div>
+                <div class="bg-spidey-red w-12 h-12 rounded-full comic-border flex items-center justify-center mx-auto -mt-2">
+                    <i class="fa-solid fa-spider text-white text-2xl"></i>
+                </div>
+            </div>
+
+            <!-- Ciudad SVG Fondo -->
+            <svg class="absolute bottom-0 w-full h-48 text-spidey-black z-0 opacity-80" viewBox="0 0 100 100" preserveAspectRatio="none">
+                <rect x="0" y="60" width="15" height="40" fill="currentColor" />
+                <rect x="15" y="40" width="20" height="60" fill="currentColor" />
+                <rect x="35" y="50" width="15" height="50" fill="currentColor" />
+                <rect x="50" y="30" width="25" height="70" fill="currentColor" />
+                <rect x="75" y="45" width="25" height="55" fill="currentColor" />
+                <rect x="20" y="45" width="2" height="2" fill="#FACC15" />
+                <rect x="25" y="55" width="2" height="2" fill="#FACC15" />
+                <rect x="55" y="35" width="2" height="2" fill="#FACC15" />
+                <rect x="65" y="65" width="2" height="2" fill="#FACC15" />
+                <rect x="80" y="55" width="2" height="2" fill="#FACC15" />
+            </svg>
+
+            <!-- Títulos e Imagen inicial -->
+            <div class="z-20 text-center mt-24 scroll-reveal visible w-full px-2">
+                <div class="bg-spidey-yellow text-spidey-black text-comic text-xl inline-block px-4 py-1 comic-border transform -rotate-3 mb-3">
+                    ¡MISIÓN INICIADA!
+                </div>
+                <h1 class="text-comic text-4xl leading-tight mb-3 text-stroke">
+                    ¡El pequeño héroe <br> <span class="text-5xl text-spidey-yellow text-stroke">Ángel</span> <br> cumple 6 años!
+                </h1>
+
+                <!-- FOTO DE INICIO: NIÑO.png -->
+                <div class="my-4 mx-auto max-w-[280px] bg-white comic-border p-2 rotate-2 transform relative overflow-hidden">
+                    <div class="absolute top-2 left-2 bg-spidey-red text-white text-comic text-xs px-2 py-0.5 rounded border border-black z-10">
+                        ¡SUPER ÁNGEL!
+                    </div>
+                    <!-- Imagen del niño disfrazado -->
+                    <div class="w-full h-48 bg-slate-900 rounded border-2 border-black overflow-hidden flex items-center justify-center">
+                        <img src="NIÑO.png" alt="Ángel disfrazado" class="w-full h-full object-cover">
+                    </div>
+                </div>
+                
+                <div class="bg-white/95 p-3 comic-panel mt-3 transform -rotate-1">
+                    <p class="text-lg font-bold">
+                        Prepárate para una aventura increíble llena de diversión, juegos y superpoderes.
+                    </p>
+                </div>
+            </div>
+            
+            <!-- Indicador de Scroll -->
+            <div class="absolute bottom-4 z-20 text-white animate-bounce flex flex-col items-center">
+                <span class="text-xs font-bold tracking-widest mb-1">DESLIZA</span>
+                <i class="fa-solid fa-chevron-down text-xl"></i>
+            </div>
+        </section>
+
+        <!-- SECCIÓN 2: Textos de introducción -->
+        <section class="py-12 px-6 bg-white relative z-10 bg-halftone">
+            <div class="scroll-reveal mb-8 bg-spidey-red text-white p-6 comic-panel transform -rotate-2">
+                <p class="text-xl leading-relaxed text-center font-bold">
+                    "Hace 6 años llegó a nuestras vidas un héroe muy especial. Hoy queremos celebrar junto a ti una misión llena de diversión, aventuras y momentos inolvidables."
+                </p>
+            </div>
+
+            <div class="scroll-reveal bg-spidey-blue text-white p-6 comic-panel transform rotate-1">
+                <p class="text-xl leading-relaxed text-center font-bold">
+                    Con mucha emoción, Ángel y su familia te invitan a formar parte de esta gran aventura arácnida.
+                </p>
+            </div>
+        </section>
+
+        <!-- SECCIÓN 3: Cuenta regresiva -->
+        <section class="py-12 bg-spidey-black text-white text-center web-pattern relative z-10 px-4">
+            <h2 class="text-comic text-4xl mb-6 text-spidey-yellow">¡Faltan pocos días!</h2>
+            
+            <div class="flex justify-center gap-3 md:gap-4 scroll-reveal">
+                <div class="bg-spidey-red p-3 comic-border rounded-lg min-w-[70px]">
+                    <div id="cd-days" class="text-comic text-4xl text-stroke">00</div>
+                    <div class="text-xs font-bold uppercase mt-1">Días</div>
+                </div>
+                <div class="bg-spidey-blue p-3 comic-border rounded-lg min-w-[70px]">
+                    <div id="cd-hours" class="text-comic text-4xl text-stroke">00</div>
+                    <div class="text-xs font-bold uppercase mt-1">Horas</div>
+                </div>
+                <div class="bg-spidey-yellow text-spidey-black p-3 comic-border rounded-lg min-w-[70px]">
+                    <div id="cd-mins" class="text-comic text-4xl">00</div>
+                    <div class="text-xs font-bold uppercase mt-1">Min</div>
+                </div>
+                <div class="bg-white text-spidey-black p-3 comic-border rounded-lg min-w-[70px]">
+                    <div id="cd-secs" class="text-comic text-4xl">00</div>
+                    <div class="text-xs font-bold uppercase mt-1">Seg</div>
+                </div>
+            </div>
+        </section>
+
+        <!-- SECCIÓN 4: Calendario -->
+        <section class="py-12 px-6 bg-white z-10 relative">
+            <h2 class="text-comic text-4xl text-center mb-8 text-stroke-blue">AGOSTO 2026</h2>
+            
+            <div class="comic-panel p-4 bg-gray-100 scroll-reveal">
+                <div class="grid grid-cols-7 gap-1 text-center font-bold mb-2 text-sm">
+                    <div>DOM</div><div>LUN</div><div>MAR</div><div>MIE</div><div>JUE</div><div>VIE</div><div>SAB</div>
+                </div>
+                <div class="grid grid-cols-7 gap-2 text-center text-lg font-bold" id="calendar-grid">
+                    <!-- Dinámico -->
+                </div>
+            </div>
+        </section>
+
+        <!-- SECCIÓN 5: Galería 1 -->
+        <section class="py-8 bg-spidey-red web-pattern overflow-hidden">
+            <h2 class="text-comic text-3xl text-center text-white text-stroke mb-6">Archivos de nuestro héroe</h2>
+            
+            <div class="flex overflow-x-auto snap-x snap-mandatory gap-4 px-6 hide-scrollbar pb-6 scroll-reveal">
+                <!-- Foto 1: FAMILIA.png -->
+                <div class="snap-center shrink-0 w-64 h-80 bg-white comic-border flex flex-col justify-center items-center p-2 transform rotate-2">
+                    <div class="w-full h-full rounded border-2 border-black overflow-hidden bg-gray-200">
+                        <img src="FAMILIA.png" alt="Ángel con su familia" class="w-full h-full object-cover">
+                    </div>
+                </div>
+                <!-- Foto 2: NIÑO Y NIÑA.png -->
+                <div class="snap-center shrink-0 w-64 h-80 bg-white comic-border flex flex-col justify-center items-center p-2 transform -rotate-2">
+                    <div class="w-full h-full rounded border-2 border-black overflow-hidden bg-gray-200">
+                        <img src="NIÑO Y NIÑA.png" alt="Ángel y amiga" class="w-full h-full object-cover">
+                    </div>
+                </div>
+                <!-- Foto 3: SALTANDO.png -->
+                <div class="snap-center shrink-0 w-64 h-80 bg-white comic-border flex flex-col justify-center items-center p-2 transform rotate-1">
+                    <div class="w-full h-full rounded border-2 border-black overflow-hidden bg-gray-200">
+                        <img src="SALTANDO.png" alt="Ángel saltando" class="w-full h-full object-cover">
+                    </div>
+                </div>
+            </div>
+            <p class="text-center text-white font-bold text-sm mt-2"><i class="fa-solid fa-arrows-left-right"></i> Desliza para ver más</p>
+        </section>
+
+        <!-- SECCIÓN 6: Lugar del Evento -->
+        <section class="py-12 px-6 bg-white bg-halftone z-10 relative">
+            <div class="text-center scroll-reveal">
+                <i class="fa-solid fa-spider text-4xl text-spidey-red mb-2"></i>
+                <h2 class="text-comic text-4xl mb-4 text-stroke-red">🕷️ Lugar de la misión</h2>
+                
+                <div class="bg-white comic-panel p-6 mt-4 relative z-10">
+                    <p class="text-xl font-bold mb-4">El gran festejo comenzará a las 3:00 PM</p>
+                    <p class="text-2xl text-comic text-spidey-blue mb-6">En: Salón de Eventos Multiverso</p>
+                    
+                    <a href="https://maps.google.com/?q=Salón+de+Eventos+Multiverso" target="_blank" class="inline-block bg-spidey-red text-white text-comic text-2xl px-6 py-3 comic-border rounded-full hover:bg-spidey-yellow hover:text-black transition-colors glow-effect">
+                        <i class="fa-solid fa-map-location-dot mr-2"></i> VER UBICACIÓN
+                    </a>
+                </div>
+            </div>
+        </section>
+
+        <!-- SECCIÓN 7: Itinerario -->
+        <section class="py-12 px-6 bg-spidey-blue text-white web-pattern relative z-10">
+            <h2 class="text-comic text-4xl text-center mb-8 text-stroke">Plan de Acción</h2>
+            
+            <div class="relative border-l-4 border-white ml-4 space-y-8 scroll-reveal">
+                
+                <div class="relative pl-6">
+                    <div class="absolute -left-[14px] top-1 w-6 h-6 bg-spidey-yellow rounded-full border-4 border-black"></div>
+                    <div class="bg-white text-spidey-black p-3 comic-border rounded transform rotate-1">
+                        <h3 class="text-comic text-xl text-spidey-red"><i class="fa-solid fa-mask mr-2"></i>3:00 PM</h3>
+                        <p class="font-bold">Llegada de los superhéroes</p>
+                    </div>
+                </div>
+
+                <div class="relative pl-6">
+                    <div class="absolute -left-[14px] top-1 w-6 h-6 bg-spidey-yellow rounded-full border-4 border-black"></div>
+                    <div class="bg-white text-spidey-black p-3 comic-border rounded transform -rotate-1">
+                        <h3 class="text-comic text-xl text-spidey-blue"><i class="fa-solid fa-gamepad mr-2"></i>3:30 PM</h3>
+                        <p class="font-bold">Juegos y dinámicas arácnidas</p>
+                    </div>
+                </div>
+
+                <div class="relative pl-6">
+                    <div class="absolute -left-[14px] top-1 w-6 h-6 bg-spidey-yellow rounded-full border-4 border-black"></div>
+                    <div class="bg-white text-spidey-black p-3 comic-border rounded transform rotate-1">
+                        <h3 class="text-comic text-xl text-spidey-red"><i class="fa-solid fa-star mr-2"></i>4:30 PM</h3>
+                        <p class="font-bold">Romper la piñata</p>
+                    </div>
+                </div>
+
+                <div class="relative pl-6">
+                    <div class="absolute -left-[14px] top-1 w-6 h-6 bg-spidey-yellow rounded-full border-4 border-black"></div>
+                    <div class="bg-white text-spidey-black p-3 comic-border rounded transform -rotate-1">
+                        <h3 class="text-comic text-xl text-spidey-blue"><i class="fa-solid fa-pizza-slice mr-2"></i>5:00 PM</h3>
+                        <p class="font-bold">Comida y snacks</p>
+                    </div>
+                </div>
+
+                <div class="relative pl-6">
+                    <div class="absolute -left-[14px] top-1 w-6 h-6 bg-spidey-yellow rounded-full border-4 border-black"></div>
+                    <div class="bg-white text-spidey-black p-3 comic-border rounded transform rotate-1">
+                        <h3 class="text-comic text-xl text-spidey-red"><i class="fa-solid fa-cake-candles mr-2"></i>6:00 PM</h3>
+                        <p class="font-bold">Pastel y cumpleaños feliz</p>
+                    </div>
+                </div>
+
+                <div class="relative pl-6">
+                    <div class="absolute -left-[14px] top-1 w-6 h-6 bg-spidey-yellow rounded-full border-4 border-black"></div>
+                    <div class="bg-white text-spidey-black p-3 comic-border rounded transform -rotate-1">
+                        <h3 class="text-comic text-xl text-spidey-blue"><i class="fa-solid fa-music mr-2"></i>6:30 PM</h3>
+                        <p class="font-bold">Hora de bailar y divertirse</p>
+                    </div>
+                </div>
+
+                <div class="relative pl-6">
+                    <div class="absolute -left-[14px] top-1 w-6 h-6 bg-spidey-yellow rounded-full border-4 border-black"></div>
+                    <div class="bg-spidey-red text-white p-3 comic-border rounded transform rotate-1">
+                        <h3 class="text-comic text-xl text-spidey-yellow"><i class="fa-solid fa-flag-checkered mr-2"></i>7:30 PM</h3>
+                        <p class="font-bold text-stroke">Fin de la misión</p>
+                    </div>
+                </div>
+
+            </div>
+        </section>
+
+        <!-- SECCIÓN 8: Frases -->
+        <section class="py-12 px-6 bg-spidey-yellow bg-halftone z-10 relative flex flex-col items-center gap-6">
+            <div class="bg-white p-4 comic-border rounded-full text-center px-8 scroll-reveal transform -rotate-3">
+                <p class="text-comic text-2xl">"Todo héroe necesita un gran equipo."</p>
+            </div>
+            <div class="bg-white p-4 comic-border rounded-full text-center px-8 scroll-reveal transform rotate-2">
+                <p class="text-comic text-2xl text-spidey-red">"La aventura apenas comienza."</p>
+            </div>
+            <div class="bg-white p-4 comic-border rounded-full text-center px-8 scroll-reveal transform -rotate-1">
+                <p class="text-comic text-2xl text-spidey-blue">"Con un gran poder vienen grandes fiestas."</p>
+            </div>
+        </section>
+
+        <!-- SECCIÓN 9: Vestimenta -->
+        <section class="py-12 px-6 bg-white relative z-10 text-center">
+            <h2 class="text-comic text-4xl mb-6 text-stroke-blue">Código de vestimenta</h2>
+            
+            <div class="comic-panel p-6 bg-gray-100 scroll-reveal">
+                <i class="fa-solid fa-shirt text-4xl text-spidey-black mb-4"></i>
+                <p class="text-xl font-bold mb-4">
+                    Casual y cómodo para jugar, correr y divertirse como verdaderos superhéroes.
+                </p>
+                <div class="bg-spidey-red text-white p-4 comic-border transform rotate-1 mt-4">
+                    <p class="font-bold">
+                        ¡Nota divertida!<br>
+                        Puedes venir con playera o accesorios de Spider-Man o tu superhéroe favorito.
+                    </p>
+                </div>
+            </div>
+        </section>
+
+        <!-- SECCIÓN 10: Regalos -->
+        <section class="py-12 px-6 bg-spidey-black text-white relative z-10 web-pattern text-center">
+            <h2 class="text-comic text-4xl mb-6 text-spidey-yellow">🎁 Lluvia de regalos</h2>
+            
+            <div class="comic-panel p-6 bg-white text-spidey-black scroll-reveal flex flex-col items-center">
+                <p class="text-lg font-bold">
+                    Tu presencia es el mejor regalo, pero si deseas sorprender al pequeño Ángel, cualquier detalle será recibido con mucho cariño.
+                </p>
+                <i class="fa-solid fa-gift text-5xl text-spidey-red my-4 animate-bounce"></i>
+                
+                <a href="https://www.sears.com.mx/Mesa-de-Regalos/" target="_blank" class="bg-spidey-red text-white text-comic text-2xl px-8 py-3 comic-border rounded-full hover:bg-spidey-yellow hover:text-black transition-all glow-effect">
+                    <i class="fa-solid fa-gifts mr-2"></i>MESA DE REGALOS SEARS
+                </a>
+            </div>
+        </section>
+
+        <!-- SECCIÓN 11: Galería 2 -->
+        <section class="py-8 bg-spidey-blue web-pattern overflow-hidden">
+            <h2 class="text-comic text-3xl text-center text-white text-stroke mb-6">Más momentos arácnidos</h2>
+            
+            <div class="flex overflow-x-auto snap-x snap-mandatory gap-4 px-6 hide-scrollbar pb-6 scroll-reveal">
+                <!-- Foto 4: PASTEL.png -->
+                <div class="snap-center shrink-0 w-64 h-80 bg-white comic-border flex flex-col justify-center items-center p-2 transform -rotate-1">
+                    <div class="w-full h-full rounded border-2 border-black overflow-hidden bg-gray-200">
+                        <img src="PASTEL.png" alt="Ángel con su pastel" class="w-full h-full object-cover">
+                    </div>
+                </div>
+                <!-- Foto 5: NIÑOS.png -->
+                <div class="snap-center shrink-0 w-64 h-80 bg-white comic-border flex flex-col justify-center items-center p-2 transform rotate-2">
+                    <div class="w-full h-full rounded border-2 border-black overflow-hidden bg-gray-200">
+                        <img src="NIÑOS.png" alt="Ángel y niños" class="w-full h-full object-cover">
+                    </div>
+                </div>
+                <!-- Foto 6: AMIGOS.png -->
+                <div class="snap-center shrink-0 w-64 h-80 bg-white comic-border flex flex-col justify-center items-center p-2 transform -rotate-2">
+                    <div class="w-full h-full rounded border-2 border-black overflow-hidden bg-gray-200">
+                        <img src="AMIGOS.png" alt="Ángel con amigos" class="w-full h-full object-cover">
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- SECCIÓN 12: Confirmar Asistencia (Un solo botón) -->
+        <section class="py-12 px-6 bg-white bg-halftone relative z-10 text-center">
+            <h2 class="text-comic text-4xl mb-6 text-stroke-red">¡No faltes!</h2>
+            
+            <div class="scroll-reveal">
+                <a href="https://wa.me/527226782658?text=¡Hola!%20Confirmo%20mi%20asistencia%20al%20cumpleaños%20de%20Ángel." target="_blank" class="block bg-green-500 text-white text-comic text-3xl px-6 py-4 comic-border rounded-full hover:bg-green-400 transition-colors w-full glow-effect">
+                    <i class="fa-brands fa-whatsapp mr-2"></i>CONFIRMAR ASISTENCIA
+                </a>
+            </div>
+        </section>
+
+        <!-- FOOTER -->
+        <footer class="relative bg-black pt-16 pb-8 overflow-hidden flex flex-col items-center">
+            <svg class="absolute top-0 left-0 w-full h-full" xmlns="http://www.w3.org/2000/svg">
+                <circle cx="20%" cy="20%" r="1" fill="white" opacity="0.8"/>
+                <circle cx="80%" cy="30%" r="1.5" fill="white" opacity="0.5"/>
+                <circle cx="50%" cy="10%" r="1" fill="white" opacity="0.9"/>
+                <circle cx="10%" cy="50%" r="2" fill="white" opacity="0.4"/>
+                <circle cx="90%" cy="15%" r="1" fill="white" opacity="0.7"/>
+                <circle cx="85%" cy="25%" r="20" fill="#FACC15" opacity="0.9"/>
+            </svg>
+
+            <svg class="absolute bottom-0 w-full h-40 text-gray-800 z-0" viewBox="0 0 100 100" preserveAspectRatio="none">
+                <rect x="0" y="40" width="15" height="60" fill="currentColor" />
+                <rect x="15" y="20" width="20" height="80" fill="currentColor" />
+                <rect x="35" y="30" width="15" height="70" fill="currentColor" />
+                <rect x="50" y="10" width="25" height="90" fill="currentColor" />
+                <rect x="75" y="25" width="25" height="75" fill="currentColor" />
+            </svg>
+
+            <!-- LOGO SIN FONDO.jpg al final -->
+            <div class="z-10 w-64 h-64 bg-transparent rounded-full overflow-hidden mb-6 relative flex items-center justify-center">
+                <img src="LOGO SIN FONDO.jpg" alt="Logo de la aventura" class="w-full h-full object-contain">
+            </div>
+
+            <div class="z-10 text-center px-4 scroll-reveal">
+                <h3 class="text-comic text-4xl text-spidey-yellow text-stroke mb-4">
+                    Gracias por ser parte de esta increíble aventura
+                </h3>
+                <p class="text-white font-bold text-xl tracking-wider">
+                    Ángel • 6 años • 22 de agosto
+                </p>
+            </div>
+        </footer>
+
+    </div>
+
+    <!-- Scripts para lógica interactiva -->
+    <script>
+        // 1. Lógica de Pantalla de Inicio y Audio
+        function startMission() {
+            const introScreen = document.getElementById('intro-screen');
+            const bgMusic = document.getElementById('bg-music');
+            
+            // Efecto de desvanecimiento
+            introScreen.style.opacity = '0';
+            introScreen.style.pointerEvents = 'none';
+            
+            // Removerlo completamente del DOM después de la animación
+            setTimeout(() => {
+                introScreen.style.display = 'none';
+            }, 600);
+            
+            // Habilitar el scroll
+            document.body.classList.remove('no-scroll');
+            
+            // Reproducir música
+            setTimeout(() => {
+                bgMusic.volume = 0.4;
+                bgMusic.play().catch(e => console.log("Audio autoplay bloqueado:", e));
+            }, 100);
+        }
+
+        // 2. Generador del Calendario para Agosto (2026 como base)
+        function renderCalendar() {
+            const grid = document.getElementById('calendar-grid');
+            // Agosto empieza en sábado (6) en el año 2026.
+            const startDay = 6; 
+            const daysInMonth = 31;
+            const targetDay = 22;
+
+            for(let i = 0; i < startDay; i++) {
+                grid.innerHTML += `<div></div>`;
+            }
+
+            for(let i = 1; i <= daysInMonth; i++) {
+                if(i === targetDay) {
+                    grid.innerHTML += `
+                        <div class="relative bg-spidey-red text-white rounded-full w-10 h-10 mx-auto flex items-center justify-center comic-border glow-effect transform scale-110">
+                            <span class="relative z-10">${i}</span>
+                            <i class="fa-solid fa-spider absolute text-spidey-black/30 text-2xl"></i>
+                        </div>
+                    `;
+                } else {
+                    grid.innerHTML += `<div class="w-10 h-10 flex items-center justify-center mx-auto">${i}</div>`;
+                }
+            }
+        }
+        renderCalendar();
+
+        // 3. Cuenta Regresiva Automática para el 22 de Agosto
+        function updateCountdown() {
+            const now = new Date();
+            let targetYear = now.getFullYear();
+            let targetDate = new Date(`August 22, ${targetYear} 15:00:00`);
+            
+            if (now > targetDate) {
+                targetDate = new Date(`August 22, ${targetYear + 1} 15:00:00`);
+            }
+
+            const diff = targetDate - now;
+
+            if (diff > 0) {
+                const d = Math.floor(diff / (1000 * 60 * 60 * 24));
+                const h = Math.floor((diff / (1000 * 60 * 60)) % 24);
+                const m = Math.floor((diff / 1000 / 60) % 60);
+                const s = Math.floor((diff / 1000) % 60);
+
+                document.getElementById('cd-days').innerText = d < 10 ? '0'+d : d;
+                document.getElementById('cd-hours').innerText = h < 10 ? '0'+h : h;
+                document.getElementById('cd-mins').innerText = m < 10 ? '0'+m : m;
+                document.getElementById('cd-secs').innerText = s < 10 ? '0'+s : s;
+            }
+        }
+        setInterval(updateCountdown, 1000);
+        updateCountdown();
+
+        // 4. Efecto de Scroll Reveal
+        const observer = new IntersectionObserver((entries) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    entry.target.classList.add('visible');
+                }
+            });
+        }, { threshold: 0.1 });
+
+        document.querySelectorAll('.scroll-reveal').forEach(el => observer.observe(el));
+    </script>
+</body>
+</html>
